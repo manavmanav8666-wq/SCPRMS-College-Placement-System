@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block title %}Error {{ code }}{% endblock %}{% block content %}<section class="form-card"><div class="eyebrow" style="color:#dc2626">Request error</div><h1>{{ code }}</h1><p>{{ message }}</p><a class="btn" href="{{ url_for('index') }}">Return home</a></section>{% endblock %}

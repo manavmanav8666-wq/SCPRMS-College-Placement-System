@@ -1,0 +1,71 @@
+CREATE DATABASE IF NOT EXISTS scprms_db
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE scprms_db;
+
+CREATE TABLE IF NOT EXISTS user (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role VARCHAR(20) NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS student (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL UNIQUE,
+  roll_number VARCHAR(40) UNIQUE,
+  course VARCHAR(80) DEFAULT 'MCA',
+  semester VARCHAR(30) DEFAULT '2nd Semester',
+  cgpa DECIMAL(4,2) DEFAULT 0,
+  phone VARCHAR(20),
+  skills VARCHAR(500) DEFAULT '',
+  resume_filename VARCHAR(255),
+  FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS company (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL UNIQUE,
+  company_name VARCHAR(150) NOT NULL,
+  industry VARCHAR(100),
+  website VARCHAR(200),
+  approved BOOLEAN DEFAULT FALSE,
+  FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS job (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  company_id INT NOT NULL,
+  title VARCHAR(150) NOT NULL,
+  description TEXT NOT NULL,
+  location VARCHAR(120),
+  package_lpa DECIMAL(8,2) DEFAULT 0,
+  min_cgpa DECIMAL(4,2) DEFAULT 0,
+  required_skills VARCHAR(500) DEFAULT '',
+  deadline DATE,
+  status VARCHAR(20) DEFAULT 'Pending',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (company_id) REFERENCES company(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS application (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  student_id INT NOT NULL,
+  job_id INT NOT NULL,
+  status VARCHAR(30) DEFAULT 'Applied',
+  applied_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY unique_student_job (student_id, job_id),
+  FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE CASCADE,
+  FOREIGN KEY (job_id) REFERENCES job(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS placement_record (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  student_id INT NOT NULL,
+  company_name VARCHAR(150) NOT NULL,
+  job_title VARCHAR(150),
+  package_lpa DECIMAL(8,2) DEFAULT 0,
+  placed_on DATE,
+  FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE CASCADE
+);
